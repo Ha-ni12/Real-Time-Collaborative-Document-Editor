@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Collaboration</title>
+    <link rel="stylesheet" href="collaboration.css">
+</head>
+
+<body>
+    <h1>Collaborative Document Editor</h1>
+
+    <!-- Dropdown for selecting a document -->
+    <div id="select-document-form">
+        <label for="document-select">Select Document:</label>
+        <select id="document-select">
+            <option value="">Select a document</option>
+        </select>
+        <button id="load-document">Load Document</button>
+    </div>
+
+    <!-- Form to create a new document -->
+    <form id="create-document-form">
+        <input type="text" id="doc-title" placeholder="Document Title" required />
+        <textarea id="doc-content" placeholder="Document Content" rows="10"></textarea>
+        <button type="submit">Create Document</button>
+    </form>
+
+    <!-- Document editor (only shown when a document is selected) -->
+    <div id="editor" style="display: none;">
+        <h2 id="doc-title-display"></h2>
+        <textarea id="doc-editor" rows="10"></textarea>
+        <button id="save-document">Save Changes</button>
+        <button id="download-document">Download Document</button>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.1/socket.io.min.js"></script>
+    <script src="collaboration.js"></script>
+</body>
+
+</html>
