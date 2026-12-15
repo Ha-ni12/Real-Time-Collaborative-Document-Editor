@@ -1,0 +1,50 @@
+# One-command setup for the Real-Time Collaborative Document Editor.
+#   docker compose up --build
+# Then open http://localhost:8080
+#
+# Services:
+#   - web   : PHP + Apache (frontend + PHP API), exposed on host port 8080
+#   - socket: Node.js Socket.IO real-time server, exposed on host port 3000
+#   - db    : MySQL 8, seeded from db/rcproject.sql on first run
+services:
+  db:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: rcproject
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db/rcproject.sql:/docker-entrypoint-initdb.d/rcproject.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  socket:
+    build: ./websocket-server
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports:
+      - "8080:80"
+    environment:
+      MYSQL_HOST: db
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+      MYSQL_DATABASE: rcproject
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:

@@ -84,6 +84,37 @@ node server.js
 
 The server listens on `http://localhost:3000`.
 
+### 4. Run the tests
+
+```bash
+cd websocket-server
+npm install
+npm test
+```
+
+The Socket.IO server ships with an automated test suite (Node's built-in test
+runner) that verifies the `/` and `/health` endpoints plus real-time
+broadcast behavior between two clients.
+
+---
+
+## Docker (one-command setup)
+
+With Docker installed, bring the whole stack up (MySQL + PHP/Apache + Node):
+
+```bash
+docker compose up --build
+```
+
+- Web app: http://localhost:8080
+- Socket.IO server: ws://localhost:3000
+- MySQL: localhost:3306 (db `rcproject`, user `root`, password `root`)
+
+MySQL is seeded automatically from `db/rcproject.sql` on first start.
+The database connection in `php/db.php` is configurable via environment
+variables (`MYSQL_HOST`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`),
+so the same code runs under XAMPP and inside containers.
+
 ---
 
 ## Security Notes

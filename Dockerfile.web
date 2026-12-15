@@ -1,0 +1,18 @@
+# PHP + Apache web frontend/backend for the collaborative editor.
+# Serves index.html, collaboration.html, the static assets, and php/.
+# The PHP backend connects to MySQL and the frontend talks to the Socket.IO
+# container (exposed on port 3000).
+FROM php:8.2-apache
+
+# Enable the mysqli extension used by php/*.php
+RUN docker-php-ext-install mysqli
+
+# Copy web-facing files and backend into the Apache document root.
+COPY index.html collaboration.html script.js style.css collaboration.js collaboration.css /var/www/html/
+COPY php /var/www/html/php
+COPY db /var/www/html/db
+
+# Default MySQL host for php/db.php is 'localhost'; in compose it is the 'db' service.
+ENV MYSQL_HOST=db
+
+EXPOSE 80

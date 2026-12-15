@@ -1,0 +1,14 @@
+# Node dependencies (rebuilt in the container)
+**/node_modules
+
+# Git / local
+.git
+.gitignore
+README.md
+
+# Local credentials
+php/db.local.php
+
+# OS
+Thumbs.db
+.DS_Store
