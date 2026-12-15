@@ -3,38 +3,54 @@ const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
 
-const app = express();
-const server = http.createServer(app);
-const io = new Server(server, {
-    cors: {
-        origin: "*", // Adjust this to match your client's origin for security
-        methods: ["GET", "POST"]
-    }
-});
-
-app.use(cors());
-app.get('/', (req, res) => {
-    res.send('Socket.IO server is running.');
-});
-
-// Handle WebSocket connections
-io.on('connection', (socket) => {
-    console.log(`User connected: ${socket.id}`);
-
-    // Listen for "document-update" events
-    socket.on('document-update', (data) => {
-        // Broadcast the update to other clients
-        socket.broadcast.emit('document-update', data);
+/**
+ * Create and return the Express app + HTTP server + Socket.IO server.
+ * Exported so it can be spawned on an arbitrary port in tests.
+ */
+function createServer() {
+    const app = express();
+    const server = http.createServer(app);
+    const io = new Server(server, {
+        cors: {
+            origin: process.env.CORS_ORIGIN || "*", // tighten in production
+            methods: ["GET", "POST"]
+        }
     });
 
-    // Disconnect event
-    socket.on('disconnect', () => {
-        console.log(`User disconnected: ${socket.id}`);
+    app.use(cors());
+    app.get('/', (req, res) => {
+        res.send('Socket.IO server is running.');
     });
-});
 
-// Start the server
-const PORT = 3000;
-server.listen(PORT, () => {
-    console.log(`Socket.IO server running on http://localhost:${PORT}`);
-});
+    // Live health/resource check endpoint.
+    app.get('/health', (req, res) => {
+        res.json({ status: 'ok', uptime: process.uptime() });
+    });
+
+    // Handle WebSocket connections.
+    io.on('connection', (socket) => {
+        console.log(`User connected: ${socket.id}`);
+
+        socket.on('document-update', (data) => {
+            // Broadcast the update to every other connected client.
+            socket.broadcast.emit('document-update', data);
+        });
+
+        socket.on('disconnect', () => {
+            console.log(`User disconnected: ${socket.id}`);
+        });
+    });
+
+    return { app, server, io };
+}
+
+// Only listen when run directly (not when required by tests).
+if (require.main === module) {
+    const PORT = process.env.PORT || 3000;
+    const { server } = createServer();
+    server.listen(PORT, () => {
+        console.log(`Socket.IO server running on http://localhost:${PORT}`);
+    });
+}
+
+module.exports = { createServer };

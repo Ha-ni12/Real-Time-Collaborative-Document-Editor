@@ -1,17 +1,25 @@
 {
-  "name": "websocket-server",
-  "version": "1.0.0",
-  "main": "index.js",
+  "name": "realtime-collab-websocket-server",
+  "version": "2.0.0",
+  "description": "Socket.IO real-time collaborative document editing server",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "test": "node --test"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
+  "keywords": [
+    "socket.io",
+    "websocket",
+    "realtime",
+    "collaborative-editing"
+  ],
+  "license": "MIT",
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^4.21.2",
     "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.1"
   }
 }
